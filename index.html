@@ -857,7 +857,7 @@ function renderUploadBox() {
     <div class="err" id="upErr"></div>
     <div class="actions">
       <button class="btn btn-p btn-xl" data-act="upload" ${UP.busy ? 'disabled' : ''}>${UP.busy ? `<span class="spin"></span> ${esc(UP.prog || 'מעלים...')}` : `${IC.upload} ${UP.mode === 'file' && UP.files.length > 1 ? `שליחת ${UP.files.length} הקבצים לצוות המובילות` : 'שליחה לצוות המובילות'}`}</button>
-      ${UP.busy && UP.mode === 'file' ? '<span class="small">קובץ גדול עשוי לקחת עד דקה.</span>' : ''}
+      ${UP.busy && UP.mode === 'file' ? '<span class="small">קובץ גדול עשוי לקחת כמה דקות. אל תסגרו את הדף עד שההעלאה תסתיים.</span>' : ''}
     </div>
     ${ST.uploads.length ? `<p class="small" style="margin:14px 0 0">העליתם עד עכשיו ${ST.uploads.length} ${ST.uploads.length === 1 ? 'תוצר' : 'תוצרים'}. <a href="#" data-go="mine">לכל התוצרים שלי</a></p>` : ''}`;
   const fi = $('#upFile');
@@ -904,7 +904,7 @@ const UPLOAD_ERR = {
   url: 'הקישור לא תקין. העתיקו את הכתובת המלאה, שמתחילה ב-https://', key: 'צריך להיכנס מחדש. צאו והיכנסו עם השם והקוד.'
 };
 async function sendUpload(payload) {
-  const r = Cloud.on ? await Cloud.call('upload', Object.assign({ key: S.key, name: S.name }, payload), { timeout: 240000 }) : demoUpload(payload);
+  const r = Cloud.on ? await Cloud.call('upload', Object.assign({ key: S.key, name: S.name }, payload), { timeout: 340000 }) : demoUpload(payload);
   if (!r || !r.ok) throw new Error((r && r.error) || 'fail');
   return r;
 }
@@ -1168,7 +1168,7 @@ async function adminDownload(id, btn) {
   const html = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> מכינים את הקובץ...';
   try {
     let res;
-    if (Cloud.on) res = await Cloud.call('adminFile', { code: ADMIN.code, id }, { timeout: 240000 });
+    if (Cloud.on) res = await Cloud.call('adminFile', { code: ADMIN.code, id }, { timeout: 300000 });
     else res = r.data ? { ok: true, name: r.fileName, mime: r.mime, data: r.data } : { ok: false, error: 'demo' };
     if (!res.ok) throw new Error(res.error);
     const mime = res.mime || FILE_MIME[extOf(res.name || r.fileName)];
