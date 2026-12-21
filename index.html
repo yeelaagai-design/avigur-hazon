@@ -190,7 +190,7 @@ details.howexp li{margin-bottom:6px}
 .pjump{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pjump .chip{cursor:pointer;font-size:14px;padding:6px 12px;font-weight:700}
 .pjump .chip:hover{background:#fff}
-.ptpl{scroll-margin-top:80px}
+.ptpl,#upl{scroll-margin-top:80px}
 
 /* my work + admin */
 .list{display:grid;gap:12px}
@@ -603,10 +603,10 @@ function renderTop() {
     return;
   }
   if (!S) return;
-  const v = ST.view === 'card' ? 'cards' : ST.view === 'prompts' ? 'gem' : ST.view;
+  const v = ST.view === 'card' ? 'cards' : ST.view;
   const n = ST.uploads.length;
   $('#tabs').innerHTML = [
-    ['cards', 'שלב 1: כרטיסי הניווט'], ['gem', 'שלב 2: תכנון עם ה-Gem'], ['mine', 'התוצרים שלי' + (n ? ` <span class="cnt">${n}</span>` : '')]
+    ['cards', 'שלב 1: כרטיסי הניווט'], ['gem', 'שלב 2: תכנון עם ה-Gem'], ['prompts', 'שלב 3: מרחב הפרומפטים'], ['mine', 'התוצרים שלי' + (n ? ` <span class="cnt">${n}</span>` : '')]
   ].map(([k, t]) => `<button class="tab ${v === k ? 'on' : ''}" data-go="${k}">${t}</button>`).join('');
   $('#who').innerHTML = `<span class="save" id="saveSt" hidden></span><span>${esc(S.name)}</span><button class="linkbtn" data-act="logout">יציאה</button>`;
   setSave(saveState);
@@ -624,8 +624,8 @@ function renderLogin(msg = '', pending = null) {
       <p class="lead">בסיור חווינו פרקטיקות, מיומנויות ואסטרטגיות למידה בגוף ראשון. כאן נותנים להן שם, ומתכננים בעזרת ה-Gem איך הן נכנסות לשיעור שלנו.</p>
       <ol class="steps3">
         <li><b>1</b><span>פותחים את כרטיסי הניווט ומכירים את הפרקטיקה, המיומנות והאסטרטגיה שבכל כרטיס.</span></li>
-        <li><b>2</b><span>עוברים ל-Gem של אביגור ומתכננים איתו שיעור או פעילות לכיתה שלכם.</span></li>
-        <li><b>3</b><span>מבקשים מה-Gem לייצא את התוצר ל-Word או ל-PDF, ומעלים אותו כאן.</span></li>
+        <li><b>2</b><span>מתכננים עם ה-Gem של אביגור שיעור או פעילות לכיתה שלכם, מייצאים את התוצר ל-Word או ל-PDF ומעלים אותו כאן.</span></li>
+        <li><b>3</b><span>במרחב הפרומפטים הופכים את המערך לתוצרים לתלמידים, כמו לוח בחירה וכרטיס ניווט.</span></li>
       </ol>
       ${CARDS.some(c => imgOf(c.id)) ? `<div class="thumbs" aria-hidden="true">${CARDS.map(c => imgOf(c.id) ? `<img src="${imgOf(c.id)}" alt="">` : '').join('')}</div>` : ''}
     </div>
@@ -791,7 +791,7 @@ function renderGem() {
 
     <div class="panel nextstep sec">
       <span class="ic">${IC.prompt}</span>
-      <div class="grow"><div class="eyebrow" style="margin:0">יצירת תוצרים לתלמידים</div><h3>תבניות פרומפט מוכנות</h3>
+      <div class="grow"><div class="eyebrow" style="margin:0">שלב 3 · יצירת תוצרים לתלמידים</div><h3>תבניות פרומפט מוכנות</h3>
       <p>אחרי שיש לכם מערך מה-Gem, אפשר להפוך אותו לתוצר לתלמידים לפי אחת הפרקטיקות, למשל לוח בחירה.</p></div>
       <button class="btn btn-p" data-go="prompts">${IC.prompt} מרחב הפרומפטים ליצירת תוצרים (פרקטיקות)</button>
     </div>
@@ -925,9 +925,9 @@ function promptHTML(p) {
 }
 function renderPrompts() {
   $('#app').innerHTML = `
-    <button class="back" data-go="gem">${IC.arrow} חזרה לתכנון עם ה-Gem</button>
+    <button class="back" data-go="gem">${IC.arrow} חזרה לשלב 2: תכנון עם ה-Gem</button>
     <div class="gemhead"><span class="ic">${IC.prompt}</span><div>
-      <div class="eyebrow" style="margin:0">שלב 2 · יצירת תוצרים לתלמידים</div>
+      <div class="eyebrow" style="margin:0">שלב 3 · יצירת תוצרים לתלמידים</div>
       <h1 style="font-size:30px;color:var(--green)">מרחב הפרומפטים ליצירת תוצרים (פרקטיקות)</h1></div></div>
     <p class="finish sec">לפניכם תבניות של פרומפטים. לחצו על "העתקה", פתחו שיחה חדשה ב-Gemini, הדביקו את הפרומפט ושנו את הנתונים הרלוונטיים אליכם מתוך התבנית.</p>
     ${PROMPTS.length > 1 ? `<div class="pjump sec"><span class="small">התבניות במרחב:</span>${PROMPTS.map(p => `<button class="chip c-pr" data-pjump="${esc(p.id)}">${esc(p.short || p.title)}</button>`).join('')}</div>` : ''}
@@ -942,7 +942,12 @@ function renderPrompts() {
       </div>
       <div class="bigtip">${IC.image}<div><b>${esc(p.tip)}</b>
         ${p.tipNote ? `<span>${esc(p.tipNote)}</span>` : ''}</div></div>
-    </section>`).join('')}`;
+    </section>`).join('')}
+    <div class="panel nextstep sec">
+      <span class="ic">${IC.upload}</span>
+      <div class="grow"><h3>יצרתם תוצר?</h3><p>אפשר להעלות אותו לצוות המובילות בתיבת ההעלאה שבשלב 2.</p></div>
+      <button class="btn btn-s" data-act="toUpload">${IC.upload} לתיבת ההעלאה</button>
+    </div>`;
 }
 async function copyPrompt(id, btn) {
   const p = PROMPTS.find(x => x.id === id); if (!p) return;
@@ -1145,6 +1150,7 @@ document.addEventListener('click', async ev => {
     case 'csv': return csvExport();
     case 'clearFile': UP.file = null; return renderUploadBox();
     case 'upload': return doUpload();
+    case 'toUpload': go('gem'); { const u = $('#upl'); if (u) u.scrollIntoView({ block: 'start' }); } return;
   }
 });
 
