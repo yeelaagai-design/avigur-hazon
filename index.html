@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>לראות את החזון · מהסיור לכיתה · אביגור</title>
-<meta name="claude:search" content="אפליקציה לצוות מורים: כרטיסי ניווט מסיור, ובכל כרטיס פרקטיקה, מיומנות ואסטרטגיה. שלב שני מסביר מה זה Gem ושולח לתכנון מערך שיעור ב-Gemini, ובסופו מעלים את התוצר כקובץ Word או PDF או כטקסט. אזור מנהלים מציג את כל ההעלאות. עיצוב ירוק ושמנת, בעברית מימין לשמאל.">
+<meta name="claude:search" content="אפליקציה לצוות מורים: כרטיסי ניווט מסיור, ובכל כרטיס פרקטיקה, מיומנות ואסטרטגיה. שלב שני מסביר מה זה Gem ושולח לתכנון מערך שיעור ב-Gemini, כולל מרחב תבניות פרומפט להעתקה (כמו לוח בחירה), ובסופו מעלים את התוצר כקובץ Word או PDF או כטקסט. אזור מנהלים מציג את כל ההעלאות. עיצוב ירוק ושמנת, בעברית מימין לשמאל.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -179,6 +179,15 @@ details.howexp li{margin-bottom:6px}
 .btn-s .spin,.btn-g .spin{border-color:rgba(46,91,59,.25);border-top-color:var(--green)}
 @keyframes sp{to{transform:rotate(360deg)}}
 
+/* prompts */
+.ptext{unicode-bidi:plaintext;white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:12px;font-size:15px;line-height:1.7;max-height:460px;overflow:auto}
+.ptext mark{background:#FFE58A;color:var(--ink);border-radius:4px;padding:0 3px;font-weight:700}
+.bigtip{display:flex;gap:12px;align-items:flex-start;margin-top:16px;background:var(--green);color:#fff;border-radius:14px;padding:16px 18px}
+.bigtip svg{width:30px;height:30px;flex:0 0 30px}
+.bigtip b{display:block;font-family:'Rubik';font-size:20px;line-height:1.35}
+.bigtip span{display:block;font-size:14px;opacity:.9;margin-top:4px}
+.btn.done{background:var(--green-d)}
+
 /* my work + admin */
 .list{display:grid;gap:12px}
 .item{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
@@ -281,6 +290,54 @@ const CARDS = [
   {"id":6,"title":"סיור אישי בהר הרצל","icon":"flower","tour":"עברנו בשקט, כל אחד בקצב שלו, וצילמנו תמונה אחת שעוררה רגש. השיתוף היה רשות.","practice":{"name":"התבוננות שקטה בקצב אישי ושיתוף רשות","def":"המורה מקנה/ה רקע קצר, ואז נותן/ת זמן למפגש אישי ושקט עם התוכן, בקצב של כל לומד. השיתוף הוא רשות ובא אחר כך.","ex":"גלריה שקטה: מקורות ותמונות על הקירות, הליכה בשקט, ושיתוף בשיעור הבא למי שרוצה."},"skill":{"name":"מודעות רגשית ושיום רגשות","def":"היכולת לזהות מה אני מרגיש/ה, לתת לרגש שם, ולקשר אותו למה שפגשתי.","ex":"תלמיד כותב: \"הרגשתי עצב כשקראתי את המכתב, כי הכותב היה בגילי\"."},"strategy":{"name":"חיבור אישי לתוכן","def":"כדי שהלמידה תהיה משמעותית, הלומד שואל את עצמו במה התוכן נוגע בו או מזכיר לו משהו מחייו, ובוחר פריט אחד להתעכב עליו.","ex":"בקריאת סיפור: \"הדמות הזו מזכירה לי את סבא שלי, כי...\""}}
 ];
 
+/* ===================== מרחב הפרומפטים =====================
+   כדי להוסיף תבנית: מעתיקים בלוק {...} ומשנים כותרת, תגית, מה משנים וטקסט. */
+const GEMINI_NEW_CHAT = 'https://gemini.google.com/app';
+const PROMPTS = [
+  {
+    id: 'choice-board',
+    title: 'לוח בחירה',
+    tag: 'פרקטיקה מכרטיס 1: לוח בחירה',
+    fill: ['[נושא השיעור]', "[שכבת גיל / כיתה - למשל: כיתה א']", '[6 / 9]'],
+    fillNote: 'נושא השיעור, הכיתה, ומספר המשימות בלוח (6 או 9)',
+    tip: 'הדביקו את הפרומפט, לחצו על + ובחרו ״יצירת תמונה״',
+    text: `אתה מומחה לפדגוגיה דיפרנציאלית, הוראה לגיל הרך ועיצוב חומרי למידה.
+צירפתי לך מערך שיעור בנושא [נושא השיעור], המיועד לכיתה [שכבת גיל / כיתה - למשל: כיתה א'].
+
+המשימה שלך:
+בנה לוח בחירה (Choice Board) משימות תלמידים, המבוסס אך ורק על הידע והמטרות במערך השיעור שצירפתי.
+
+חוקי צמצום מלל, קריאות וגיל (קריטי!):
+1. ללא ניקוד: כל הטקסטים בלוח נכתבים בעברית רגילה, ללא ניקוד כלל, בפונט קריא ומרווח.
+2. מינימום מלל קיצוני לכיתות א'-ב' (אם הוגדרה כיתה א' או ב'):
+   - קיצוץ מילים מחמיר: עד 8-10 מילים לכל היותר בכל כרטיסייה!
+   - כותרות קצרות במיוחד: 2-3 מילים לכל היותר.
+   - הוראת ביצוע קצרצרה: משפט אחד קצר, פשוט וישיר (לדוגמה: "ציירו חללית וצבעו אותה", "בנו דגם מקוביות", "הקשיבו לסיפור").
+   - ללא משפטים מורכבים, ללא הסברים ארוכים וללא תתי-משימות.
+   - עוגן חזותי גדול: אייקון או איור בולט ומרכזי הממחיש את המשימה במבט חטוף.
+
+דרישות פדגוגיות ומבנה:
+1. מבנה: רשת של [6 / 9] משימות (טבלה של 2×3 או 3×3).
+2. כלל בחירה: נסח בראש הלוח הוראה קצרה מאוד (לדוגמה: "בחרו 3 משימות: משימת חובה + עוד 2 משימות").
+3. דירוג קושי ואתגר לפי כוכבים:
+   - משימה פשוטה וקלה: תיוג של כוכב אחד [★]
+   - משימה עם קצת יותר חשיבה/עשייה: תיוג של שני כוכבים [★★]
+   - משימת אתגר, יצירה או חשיבה: תיוג של שלושה כוכבים [★★★]
+   - משימת עוגן (במרכז): סמן בבירור "משימת עוגן • חובה" [🌟].
+4. מבנה קבוע לכל כרטיסייה:
+   - אייקון/איור גדול ובולט.
+   - כותרת: עד 3 מילים.
+   - דירוג כוכבים ([★] / [★★] / [★★★]) והרכב (אישי / זוגי).
+   - הוראה קצרה: משפט אחד יחיד ופשוט.
+   - תוצר: מילה או שתיים (למשל: "תוצר: ציור", "תוצר: דגם").
+
+דרישות גרפיות ופלט:
+- הצג במבנה נקי, מיושר לימין (RTL), מאוורר מאוד עם שוליים ורווחים גדולים בין הכרטיסיות.
+- הוסף בתחתית שאלת רפלקציה קצרצרה בת שורה אחת (למשל: "מה היה לכם הכי כיף לעשות היום?").
+- [אופציונלי למורים המעצבים ב-HTML/קנבס: קוד או תבנית מעוצבת להדפסת A4 לרוחב, אייקונים צבעוניים גדולים, מעט מאוד מילים ומרחב פתוח].`
+  }
+];
+
 /* ===================== אייקונים ===================== */
 const IC = {
   bus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/></svg>',
@@ -299,6 +356,9 @@ const IC = {
   text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg>',
   ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>',
+  prompt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>'
 };
 
@@ -371,7 +431,7 @@ let ST = null;  // מצב העבודה של המורה
 let ADMIN = null;
 let saveTimer = null, saving = false, dirty = false, saveState = 'idle', lastSaved = 0;
 const UP = { mode: 'file', file: null, busy: false, justSent: null };
-const VIEWS = ['cards', 'card', 'gem', 'mine'];
+const VIEWS = ['cards', 'card', 'gem', 'prompts', 'mine'];
 
 function blankState(name) { return { v: 2, name, updatedAt: 0, view: 'cards', cardId: 1, seen: {}, gemOpened: false, uploads: [] }; }
 function normState(st, name) {
@@ -430,6 +490,7 @@ function render() {
   const v = ST.view;
   if (v === 'card') renderCard(ST.cardId);
   else if (v === 'gem') renderGem();
+  else if (v === 'prompts') renderPrompts();
   else if (v === 'mine') renderMine();
   else renderCards();
 }
@@ -444,7 +505,7 @@ function renderTop() {
     return;
   }
   if (!S) return;
-  const v = ST.view === 'card' ? 'cards' : ST.view;
+  const v = ST.view === 'card' ? 'cards' : ST.view === 'prompts' ? 'gem' : ST.view;
   const n = ST.uploads.length;
   $('#tabs').innerHTML = [
     ['cards', 'שלב 1: כרטיסי הניווט'], ['gem', 'שלב 2: תכנון עם ה-Gem'], ['mine', 'התוצרים שלי' + (n ? ` <span class="cnt">${n}</span>` : '')]
@@ -630,6 +691,13 @@ function renderGem() {
       <p class="small center" id="gemNote" style="margin:10px 0 0" ${ST.gemOpened ? '' : 'hidden'}>ה-Gem נפתח בלשונית חדשה. כשתסיימו, חזרו ללשונית הזו כדי להעלות את התוצר.</p>
     </div>
 
+    <div class="panel nextstep sec">
+      <span class="ic">${IC.prompt}</span>
+      <div class="grow"><div class="eyebrow" style="margin:0">יצירת תוצרים לתלמידים</div><h3>תבניות פרומפט מוכנות</h3>
+      <p>אחרי שיש לכם מערך מה-Gem, אפשר להפוך אותו לתוצר לתלמידים לפי אחת הפרקטיקות, למשל לוח בחירה.</p></div>
+      <button class="btn btn-p" data-go="prompts">${IC.prompt} מרחב הפרומפטים ליצירת תוצרים (פרקטיקות)</button>
+    </div>
+
     <div class="panel sec" id="upl">
       <div class="eyebrow">בסיום העבודה עם ה-Gem</div>
       <h3>העלאת התוצר</h3>
@@ -749,6 +817,42 @@ function demoUpload(p) {
   list.push(row);
   if (!LS.set('avigur.demoUploads', list)) { delete row.data; LS.set('avigur.demoUploads', list); }
   return { ok: true, id, time: row.time };
+}
+
+/* ===================== מרחב הפרומפטים ===================== */
+function promptHTML(p) {
+  let h = esc(p.text);
+  (p.fill || []).forEach(f => { h = h.split(esc(f)).join(`<mark><bdi dir="auto">${esc(f)}</bdi></mark>`); });
+  return h;
+}
+function renderPrompts() {
+  $('#app').innerHTML = `
+    <button class="back" data-go="gem">${IC.arrow} חזרה לתכנון עם ה-Gem</button>
+    <div class="gemhead"><span class="ic">${IC.prompt}</span><div>
+      <div class="eyebrow" style="margin:0">שלב 2 · יצירת תוצרים לתלמידים</div>
+      <h1 style="font-size:30px;color:var(--green)">מרחב הפרומפטים ליצירת תוצרים (פרקטיקות)</h1></div></div>
+    <p class="finish sec">לפניכם תבניות של פרומפטים. לחצו על "העתקה", פתחו שיחה חדשה ב-Gemini, הדביקו את הפרומפט ושנו את הנתונים הרלוונטיים אליכם מתוך התבנית.</p>
+    ${PROMPTS.map(p => `
+    <section class="panel sec ptpl" id="p-${esc(p.id)}">
+      <div class="row"><h2 style="font-size:24px;color:var(--green)">${esc(p.title)}</h2><span class="chip c-pr">${esc(p.tag)}</span></div>
+      <p class="small" style="margin:8px 0 0">מה משנים בתבנית: ${esc(p.fillNote)}. החלקים לשינוי מסומנים בצהוב.</p>
+      <div class="ptext" dir="rtl">${promptHTML(p)}</div>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn btn-p btn-xl" data-pcopy="${esc(p.id)}">${IC.copy} העתקה</button>
+        <a class="btn btn-s btn-xl" href="${esc(GEMINI_NEW_CHAT)}" target="_blank" rel="noopener">${IC.ext} פתיחת שיחה חדשה ב-Gemini</a>
+      </div>
+      <div class="bigtip">${IC.image}<div><b>${esc(p.tip)}</b>
+        <span>הפרומפט מתייחס למערך שיעור מצורף, לכן צרפו לשיחה גם את קובץ המערך שקיבלתם מה-Gem.</span></div></div>
+    </section>`).join('')}`;
+}
+async function copyPrompt(id, btn) {
+  const p = PROMPTS.find(x => x.id === id); if (!p) return;
+  const ok = await copyText(p.text);
+  if (!ok) { toast('ההעתקה לא הצליחה. סמנו את הטקסט והעתיקו ידנית.'); return; }
+  btn.innerHTML = `${IC.check} הועתק`; btn.classList.add('done');
+  toast('הפרומפט הועתק. עכשיו פתחו שיחה חדשה ב-Gemini והדביקו אותו.', 3200);
+  clearTimeout(copyPrompt._t);
+  copyPrompt._t = setTimeout(() => { if (btn.isConnected) { btn.innerHTML = `${IC.copy} העתקה`; btn.classList.remove('done'); } }, 2500);
 }
 
 /* ===================== התוצרים שלי ===================== */
@@ -915,13 +1019,14 @@ async function adminRefresh() {
 
 /* ===================== אירועים ===================== */
 document.addEventListener('click', async ev => {
-  const t = ev.target.closest('[data-go],[data-open],[data-act],[data-zoom],[data-row],[data-umode],[data-gemlink],[data-mview],[data-mdel],[data-afile],[data-acopy],[data-aword]');
+  const t = ev.target.closest('[data-pcopy],[data-go],[data-open],[data-act],[data-zoom],[data-row],[data-umode],[data-gemlink],[data-mview],[data-mdel],[data-afile],[data-acopy],[data-aword]');
   if (!t) return;
   const d = t.dataset;
   if ('gemlink' in d) { if (ST && !ST.gemOpened) { ST.gemOpened = true; touch(); } const n = $('#gemNote'); if (n) n.hidden = false; return; }
   if (d.go) { ev.preventDefault(); return go(d.go); }
   if (d.open) return go('card', d.open);
   if (d.zoom) return lightbox(imgOf(d.zoom));
+  if (d.pcopy) return copyPrompt(d.pcopy, t);
   if (d.umode) { if (!UP.busy) { UP.mode = d.umode; UP.justSent = null; renderUploadBox(); } return; }
   if (d.mview) { MINE_OPEN = MINE_OPEN === d.mview ? null : d.mview; return renderMine(); }
   if (d.mdel) return deleteMine(d.mdel, t);
