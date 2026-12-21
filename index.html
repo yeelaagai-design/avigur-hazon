@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>לראות את החזון · מהסיור לכיתה · אביגור</title>
-<meta name="claude:search" content="אפליקציה לצוות מורים: כרטיסי ניווט מסיור, ובכל כרטיס פרקטיקה, מיומנות ואסטרטגיה. שלב שני מסביר מה זה Gem ושולח לתכנון מערך שיעור ב-Gemini, כולל מרחב תבניות פרומפט להעתקה (כמו לוח בחירה), ובסופו מעלים את התוצר כקובץ Word או PDF או כטקסט. אזור מנהלים מציג את כל ההעלאות. עיצוב ירוק ושמנת, בעברית מימין לשמאל.">
+<meta name="claude:search" content="אפליקציה לצוות מורים: כרטיסי ניווט מסיור, ובכל כרטיס פרקטיקה, מיומנות ואסטרטגיה. שלב שני מסביר מה זה Gem ושולח לתכנון מערך שיעור ב-Gemini, כולל מרחב תבניות פרומפט להעתקה (לוח בחירה, כרטיס ניווט לתלמיד), ובסופו מעלים את התוצר כקובץ Word או PDF או כטקסט. אזור מנהלים מציג את כל ההעלאות. עיצוב ירוק ושמנת, בעברית מימין לשמאל.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -187,6 +187,10 @@ details.howexp li{margin-bottom:6px}
 .bigtip b{display:block;font-family:'Rubik';font-size:20px;line-height:1.35}
 .bigtip span{display:block;font-size:14px;opacity:.9;margin-top:4px}
 .btn.done{background:var(--green-d)}
+.pjump{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pjump .chip{cursor:pointer;font-size:14px;padding:6px 12px;font-weight:700}
+.pjump .chip:hover{background:#fff}
+.ptpl{scroll-margin-top:80px}
 
 /* my work + admin */
 .list{display:grid;gap:12px}
@@ -297,10 +301,12 @@ const PROMPTS = [
   {
     id: 'choice-board',
     title: 'לוח בחירה',
+    short: 'לוח בחירה',
     tag: 'פרקטיקה מכרטיס 1: לוח בחירה',
     fill: ['[נושא השיעור]', "[שכבת גיל / כיתה - למשל: כיתה א']", '[6 / 9]'],
     fillNote: 'נושא השיעור, הכיתה, ומספר המשימות בלוח (6 או 9)',
     tip: 'הדביקו את הפרומפט, לחצו על + ובחרו ״יצירת תמונה״',
+    tipNote: 'הפרומפט מתייחס למערך שיעור מצורף, לכן צרפו לשיחה גם את קובץ המערך שקיבלתם מה-Gem.',
     text: `אתה מומחה לפדגוגיה דיפרנציאלית, הוראה לגיל הרך ועיצוב חומרי למידה.
 צירפתי לך מערך שיעור בנושא [נושא השיעור], המיועד לכיתה [שכבת גיל / כיתה - למשל: כיתה א'].
 
@@ -335,6 +341,49 @@ const PROMPTS = [
 - הצג במבנה נקי, מיושר לימין (RTL), מאוורר מאוד עם שוליים ורווחים גדולים בין הכרטיסיות.
 - הוסף בתחתית שאלת רפלקציה קצרצרה בת שורה אחת (למשל: "מה היה לכם הכי כיף לעשות היום?").
 - [אופציונלי למורים המעצבים ב-HTML/קנבס: קוד או תבנית מעוצבת להדפסת A4 לרוחב, אייקונים צבעוניים גדולים, מעט מאוד מילים ומרחב פתוח].`
+  },
+  {
+    id: 'task-nav-card',
+    title: 'יצירת כרטיס ניווט לתלמיד לפתרון דף עבודה או משימה לימודית למקצועות רבי מלל',
+    short: 'כרטיס ניווט לתלמיד',
+    tag: 'פרקטיקה מכרטיס 5: מילות שאלה ומילות הוראה',
+    fill: ['[נושא השיעור]', '[מקצוע, למשל: שפה / מדעים / היסטוריה]', '[שכבת גיל / כיתה]', '[ציין שכבת גיל]'],
+    fillNote: 'נושא השיעור, המקצוע, ושכבת הגיל (מופיעה פעמיים)',
+    tip: 'צרפו את מערך השיעור, הדביקו את הפרומפט, לחצו על + ובחרו ״יצירת תמונה״',
+    tipNote: 'את קובץ המערך קיבלתם מה-Gem בשלב 2.',
+    text: `אתה מומחה לפיתוח מיומנויות למידה, אסטרטגיות חשיבה ועיצוב חומרי הוראה.
+צירפתי לך מערך שיעור בנושא [נושא השיעור], במקצוע [מקצוע, למשל: שפה / מדעים / היסטוריה], המיועד לכיתה [שכבת גיל / כיתה].
+
+המשימה שלך:
+צור כרטיס ניווט מעוצב, ממוקד וחווייתי לתלמיד (Task Navigation Card) – "מפת דרכים" צעד אחר צעד לפתרון דף העבודה או המשימה הלימודית מהשיעור הזה.
+
+דגשים פדגוגיים ואסטרטגיים קריטיים:
+1. הדגשת מילות שאלה ❓:
+   - הנחיה ברורה לתלמיד לאתר ולהדגיש (למשל במרקר צהוב / להקיף בעיגול) מילות שאלה: מי, מה, מדוע, כיצד, איזה, מתי, איפה, כמה.
+   - הסבר קצר: "מילת השאלה מגלה לי מה מחפשים!".
+2. הדגשת מילות הוראה ופעולה ✏️:
+   - הנחיה ברורה לתלמיד לאתר ולהדגיש (למשל במרקר ירוק / קו תחתי) מילות הוראה: הסבירו, נמקו, השוו, מצאו, קראו, הקיפו, ציירו, מיינו.
+   - הסבר קצר: "מילת ההוראה מגלה לי מה עליי לעשות!".
+3. שלבי עבודה מדורגים וממוספרים (4-5 שלבים בלבד, קצרים וממוקדים):
+   - שלב 1: קוראים ומסמנים (מילות שאלה ומילות הוראה).
+   - שלב 2: מבינים ומתכננים (מה מחפשים? מה התוצר הנדרש? כמה חלקים יש לשאלה?).
+   - שלב 3: עונים ומנמקים (כתיבת תשובה מלאה, שילוב מושגים מהשיעור, נימוק).
+   - שלב 4: בודקים ומתקנים (קריאה חוזרת, האם עניתי על הכל? האם התשובה הגיונית?).
+4. תיבת עזרה "מה עושים כשנתקעים?":
+   - 2-3 עצות מעשיות (קריאה נוספת, חיפוש מילת מפתח, התייעצות עם חבר/ה, פנייה למורה).
+5. מנגנון בקרה עצמית (Checklist):
+   - תיבות סימון קטנות [ ] ליד כל שלב.
+
+דרישות שפה, נגישות ועיצוב:
+- התאמה לשכבת הגיל: [ציין שכבת גיל] (מילים פשוטות, הנעה חיובית, משפטים קצרים).
+- יישור לימין (RTL), סמלים ואייקונים ברורים לצד כל שלב.
+- מבנה גרפי מוצע:
+  - כותרת מעצימה וסוחפת למעלה (למשל: "מנווטים להצלחה! כרטיס הניווט שלי למשימה").
+  - כותרת משנה קצרה המקשרת לנושא השיעור.
+  - מסגרת מובלטת ל"עצור וסמן!": מילות שאלה מול מילות הוראה.
+  - טבלת שלבים / "מסלול" עם תיבות סימון [V].
+  - קופסת טיפ/עזרה קטנה למטה.
+- אם מיוצר כקובץ להדפסה: הגדר פורמט של כרטיסייה קומפקטית (למשל 1/3 עמוד A4 או כרטיס גזירה בגודל A5), נוח להצמדה למחברת או לדף העבודה.`
   }
 ];
 
@@ -832,6 +881,7 @@ function renderPrompts() {
       <div class="eyebrow" style="margin:0">שלב 2 · יצירת תוצרים לתלמידים</div>
       <h1 style="font-size:30px;color:var(--green)">מרחב הפרומפטים ליצירת תוצרים (פרקטיקות)</h1></div></div>
     <p class="finish sec">לפניכם תבניות של פרומפטים. לחצו על "העתקה", פתחו שיחה חדשה ב-Gemini, הדביקו את הפרומפט ושנו את הנתונים הרלוונטיים אליכם מתוך התבנית.</p>
+    ${PROMPTS.length > 1 ? `<div class="pjump sec"><span class="small">התבניות במרחב:</span>${PROMPTS.map(p => `<button class="chip c-pr" data-pjump="${esc(p.id)}">${esc(p.short || p.title)}</button>`).join('')}</div>` : ''}
     ${PROMPTS.map(p => `
     <section class="panel sec ptpl" id="p-${esc(p.id)}">
       <div class="row"><h2 style="font-size:24px;color:var(--green)">${esc(p.title)}</h2><span class="chip c-pr">${esc(p.tag)}</span></div>
@@ -842,7 +892,7 @@ function renderPrompts() {
         <a class="btn btn-s btn-xl" href="${esc(GEMINI_NEW_CHAT)}" target="_blank" rel="noopener">${IC.ext} פתיחת שיחה חדשה ב-Gemini</a>
       </div>
       <div class="bigtip">${IC.image}<div><b>${esc(p.tip)}</b>
-        <span>הפרומפט מתייחס למערך שיעור מצורף, לכן צרפו לשיחה גם את קובץ המערך שקיבלתם מה-Gem.</span></div></div>
+        ${p.tipNote ? `<span>${esc(p.tipNote)}</span>` : ''}</div></div>
     </section>`).join('')}`;
 }
 async function copyPrompt(id, btn) {
@@ -1019,7 +1069,7 @@ async function adminRefresh() {
 
 /* ===================== אירועים ===================== */
 document.addEventListener('click', async ev => {
-  const t = ev.target.closest('[data-pcopy],[data-go],[data-open],[data-act],[data-zoom],[data-row],[data-umode],[data-gemlink],[data-mview],[data-mdel],[data-afile],[data-acopy],[data-aword]');
+  const t = ev.target.closest('[data-pjump],[data-pcopy],[data-go],[data-open],[data-act],[data-zoom],[data-row],[data-umode],[data-gemlink],[data-mview],[data-mdel],[data-afile],[data-acopy],[data-aword]');
   if (!t) return;
   const d = t.dataset;
   if ('gemlink' in d) { if (ST && !ST.gemOpened) { ST.gemOpened = true; touch(); } const n = $('#gemNote'); if (n) n.hidden = false; return; }
@@ -1027,6 +1077,7 @@ document.addEventListener('click', async ev => {
   if (d.open) return go('card', d.open);
   if (d.zoom) return lightbox(imgOf(d.zoom));
   if (d.pcopy) return copyPrompt(d.pcopy, t);
+  if (d.pjump) { const el = document.getElementById('p-' + d.pjump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (d.umode) { if (!UP.busy) { UP.mode = d.umode; UP.justSent = null; renderUploadBox(); } return; }
   if (d.mview) { MINE_OPEN = MINE_OPEN === d.mview ? null : d.mview; return renderMine(); }
   if (d.mdel) return deleteMine(d.mdel, t);
